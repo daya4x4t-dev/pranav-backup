@@ -42,9 +42,12 @@ export async function signup(
       }
 
       const referrer = await User.findOne({ myReferralCode: normalizedCode });
-      if (referrer) {
-        referredByUserId = referrer._id.toString();
+      if (!referrer) {
+        res.status(400).json({ message: "Referral code does not exist" });
+        return;
       }
+
+      referredByUserId = referrer._id.toString();
     }
 
     const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);

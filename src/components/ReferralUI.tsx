@@ -5,12 +5,16 @@ interface UserData {
   myReferralCode?: string;
 }
 
+const SIGNUP_BASE_URL =
+  (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined)?.replace(/\/+$/, "") ||
+  "http://localhost:5173";
+
 export default function ReferralUI() {
   const [referralCode, setReferralCode] = useState("");
   const [copied, setCopied] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  const referralLink = `${window.location.origin}/signup?ref=${referralCode}`;
+  const referralLink = `${SIGNUP_BASE_URL}/signup?ref=${referralCode}`;
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -28,7 +32,16 @@ export default function ReferralUI() {
 
   const copyToClipboard = async () => {
     try {
-      await navigator.clipboard.writeText(referralLink);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(referralLink);
+      } else {
+        const tempInput = document.createElement("input");
+        tempInput.value = referralLink;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+      }
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {

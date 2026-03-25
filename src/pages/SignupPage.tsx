@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import api from "../api";
 import type { SignupPayload, SignupResponse } from "../types/user";
@@ -6,23 +6,26 @@ import type { SignupPayload, SignupResponse } from "../types/user";
 export default function SignupPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const referralCode = searchParams.get("ref") || "";
+  const referralCodeFromUrl = useMemo(
+    () => (searchParams.get("ref") || "").toUpperCase().trim(),
+    [searchParams]
+  );
 
   const [form, setForm] = useState<SignupPayload>({
     name: "",
     email: "",
     password: "",
-    referralCode: referralCode,
+    referralCode: referralCodeFromUrl,
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
-    if (referralCode) {
-      setForm((prev) => ({ ...prev, referralCode }));
+    if (referralCodeFromUrl) {
+      setForm((prev) => ({ ...prev, referralCode: referralCodeFromUrl }));
     }
-  }, [referralCode]);
+  }, [referralCodeFromUrl]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -35,7 +38,14 @@ export default function SignupPage() {
     setSuccess("");
 
     try {
-      await api.post<SignupResponse>("/auth/signup", form);
+      const payload: SignupPayload = {
+        name: form.name,
+        email: form.email,
+        password: form.password,
+        ...(form.referralCode ? { referralCode: form.referralCode } : {}),
+      };
+
+      await api.post<SignupResponse>("/auth/signup", payload);
       setSuccess("Account created successfully!");
       setTimeout(() => navigate("/login"), 1500);
     } catch (err: any) {
@@ -54,10 +64,10 @@ export default function SignupPage() {
             <p className="text-gray-500 mt-2">Join us today</p>
           </div>
 
-          {referralCode && (
+          {referralCodeFromUrl && (
             <div className="mb-6 p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
               <p className="text-sm text-emerald-700">
-                Referred by code: <span className="font-mono font-semibold">{referralCode}</span>
+                Referred by code: <span className="font-mono font-semibold">{referralCodeFromUrl}</span>
               </p>
             </div>
           )}

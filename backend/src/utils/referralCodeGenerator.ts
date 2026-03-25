@@ -1,4 +1,5 @@
 import User from "../models/User";
+import { randomInt } from "crypto";
 
 const REFERRAL_CODE_LENGTH = 8;
 const REFERRAL_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -7,7 +8,7 @@ export function generateReferralCode(): string {
   let code = "";
   for (let i = 0; i < REFERRAL_CODE_LENGTH; i++) {
     code += REFERRAL_CODE_CHARS.charAt(
-      Math.floor(Math.random() * REFERRAL_CODE_CHARS.length)
+      randomInt(REFERRAL_CODE_CHARS.length)
     );
   }
   return code;
@@ -33,5 +34,5 @@ export async function generateUniqueReferralCode(): Promise<string> {
 export function isValidReferralCode(code: string): boolean {
   if (!code || typeof code !== "string") return false;
   if (code.length !== REFERRAL_CODE_LENGTH) return false;
-  return /^[A-Z0-9]+$/.test(code);
+  return new RegExp(`^[${REFERRAL_CODE_CHARS}]+$`).test(code);
 }
