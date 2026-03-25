@@ -17,6 +17,7 @@ import AdminNav from './components/AdminNav';
 import HomePage from './pages/HomePage';
 import ContactPage from './pages/ContactPage';
 import LoginPage from './pages/LoginPage';
+import SignupPage from './pages/SignupPage';
 import DashboardPage from './pages/DashboardPage';
 import AdminDashboard from './pages/AdminDashboard';
 import AddClientPage from './pages/AddClientPage';
@@ -112,6 +113,7 @@ function App() {
           <Route index element={<HomePage />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="login" element={<LoginPage />} />
+          <Route path="signup" element={<SignupPage />} />
           {/* simple not-authorized page */}
           <Route
             path="not-authorized"

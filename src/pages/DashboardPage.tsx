@@ -1,6 +1,7 @@
 // src/pages/DashboardPage.tsx
 import React, { useState, useEffect } from "react";
 import LogWeightModal from "../components/LogWeightModal";
+import ReferralUI from "../components/ReferralUI";
 import { motion } from "framer-motion";
 import api from "../api";
 
@@ -215,6 +216,9 @@ const DashboardPage: React.FC = () => {
               Join Zoom Meeting
             </a>
           </DashboardCard>
+
+          {/* Referral Section */}
+          <ReferralUI />
         </motion.div>
       </div>
 
