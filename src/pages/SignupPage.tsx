@@ -10,12 +10,12 @@ export default function SignupPage() {
     () => (searchParams.get("ref") || "").toUpperCase().trim(),
     [searchParams]
   );
+  const [referralCode, setReferralCode] = useState(referralCodeFromUrl);
 
   const [form, setForm] = useState<SignupPayload>({
     name: "",
     email: "",
     password: "",
-    referralCode: referralCodeFromUrl,
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -23,7 +23,7 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (referralCodeFromUrl) {
-      setForm((prev) => ({ ...prev, referralCode: referralCodeFromUrl }));
+      setReferralCode(referralCodeFromUrl);
     }
   }, [referralCodeFromUrl]);
 
@@ -42,7 +42,7 @@ export default function SignupPage() {
         name: form.name,
         email: form.email,
         password: form.password,
-        ...(form.referralCode ? { referralCode: form.referralCode } : {}),
+        ...(referralCode ? { referralCode } : {}),
       };
 
       await api.post<SignupResponse>("/auth/signup", payload);
@@ -64,10 +64,10 @@ export default function SignupPage() {
             <p className="text-gray-500 mt-2">Join us today</p>
           </div>
 
-          {referralCodeFromUrl && (
+          {referralCode && (
             <div className="mb-6 p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
               <p className="text-sm text-emerald-700">
-                Referred by code: <span className="font-mono font-semibold">{referralCodeFromUrl}</span>
+                Referred by code: <span className="font-mono font-semibold">{referralCode}</span>
               </p>
             </div>
           )}

@@ -4,8 +4,10 @@ import User from "../models/User";
 import {
   generateUniqueReferralCode,
   isValidReferralCode,
+  normalizeReferralCode,
 } from "../utils/referralCodeGenerator";
 import { SignupRequest, AuthResponse } from "../types/user";
+import { Types } from "mongoose";
 
 const SALT_ROUNDS = 12;
 
@@ -33,21 +35,24 @@ export async function signup(
       return;
     }
 
-    let referredByUserId: string | undefined;
+    let referredByUserId: Types.ObjectId | undefined;
     if (referralCode) {
-      const normalizedCode = referralCode.toUpperCase().trim();
+      const normalizedCode = normalizeReferralCode(referralCode);
       if (!isValidReferralCode(normalizedCode)) {
         res.status(400).json({ message: "Invalid referral code format" });
         return;
       }
 
-      const referrer = await User.findOne({ myReferralCode: normalizedCode });
+      const referrer = await User.findOne(
+        { myReferralCode: normalizedCode },
+        { _id: 1 }
+      ).lean();
       if (!referrer) {
         res.status(400).json({ message: "Referral code does not exist" });
         return;
       }
 
-      referredByUserId = referrer._id.toString();
+      referredByUserId = referrer._id;
     }
 
     const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
