@@ -42,8 +42,10 @@ const userSchema = new Schema<IUser>(
     },
     myReferralCode: {
       type: String,
+      required: true,
       unique: true,
-      sparse: true,
+      immutable: true,
+      index: true,
     },
     referredBy: {
       type: Schema.Types.ObjectId,
@@ -56,7 +58,6 @@ const userSchema = new Schema<IUser>(
   }
 );
 
-userSchema.index({ myReferralCode: 1 }, { unique: true, sparse: true });
 userSchema.index({ referredBy: 1 });
 
 const User = mongoose.model<IUser>("User", userSchema);

@@ -3,6 +3,11 @@ import { randomInt } from "crypto";
 
 const REFERRAL_CODE_LENGTH = 8;
 const REFERRAL_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const REFERRAL_CODE_REGEX = new RegExp(`^[${REFERRAL_CODE_CHARS}]{${REFERRAL_CODE_LENGTH}}$`);
+
+export function normalizeReferralCode(code?: string): string {
+  return (code || "").toUpperCase().trim();
+}
 
 export function generateReferralCode(): string {
   let code = "";
@@ -15,16 +20,15 @@ export function generateReferralCode(): string {
 }
 
 export async function generateUniqueReferralCode(): Promise<string> {
-  let code = generateReferralCode();
   let attempts = 0;
   const maxAttempts = 10;
 
   while (attempts < maxAttempts) {
-    const existing = await User.findOne({ myReferralCode: code });
+    const code = generateReferralCode();
+    const existing = await User.exists({ myReferralCode: code });
     if (!existing) {
       return code;
     }
-    code = generateReferralCode();
     attempts++;
   }
 
@@ -32,7 +36,5 @@ export async function generateUniqueReferralCode(): Promise<string> {
 }
 
 export function isValidReferralCode(code: string): boolean {
-  if (!code || typeof code !== "string") return false;
-  if (code.length !== REFERRAL_CODE_LENGTH) return false;
-  return new RegExp(`^[${REFERRAL_CODE_CHARS}]+$`).test(code);
+  return REFERRAL_CODE_REGEX.test(normalizeReferralCode(code));
 }

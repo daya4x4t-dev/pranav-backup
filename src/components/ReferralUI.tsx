@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import api from "../api";
 
 interface UserData {
@@ -14,13 +14,16 @@ export default function ReferralUI() {
   const [copied, setCopied] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  const referralLink = `${SIGNUP_BASE_URL}/signup?ref=${referralCode}`;
+  const referralLink = useMemo(
+    () => `${SIGNUP_BASE_URL}/signup?ref=${encodeURIComponent(referralCode)}`,
+    [referralCode]
+  );
 
   useEffect(() => {
     const fetchUserData = async () => {
       try {
         const res = await api.get<UserData>("/auth/me");
-        setReferralCode(res.data.myReferralCode || "");
+        setReferralCode((res.data.myReferralCode || "").toUpperCase());
       } catch (err) {
         console.error("Failed to fetch referral code:", err);
       } finally {
@@ -32,7 +35,9 @@ export default function ReferralUI() {
 
   const copyToClipboard = async () => {
     try {
-      if (navigator.clipboard?.writeText) {
+      if (!referralCode) return;
+
+      if (window.isSecureContext && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(referralLink);
       } else {
         const tempInput = document.createElement("input");
@@ -101,10 +106,11 @@ export default function ReferralUI() {
             />
             <button
               onClick={copyToClipboard}
+              disabled={!referralCode}
               className={`px-4 py-2 rounded-lg font-medium text-sm transition-all ${
                 copied
                   ? "bg-green-100 text-green-700 border border-green-200"
-                  : "bg-brand-green text-white hover:bg-brand-green-dark"
+                  : "bg-brand-green text-white hover:bg-brand-green-dark disabled:opacity-50 disabled:cursor-not-allowed"
               }`}
             >
               {copied ? (
